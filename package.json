@@ -4,6 +4,9 @@
   "description": "AutoFlow workflow automation integration for OpenClaw",
   "type": "module",
   "main": "src/index.ts",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  },
   "keywords": ["autoflow", "openclaw", "plugin", "workflow", "automation"],
   "author": "AutoFlow",
   "license": "MIT",
