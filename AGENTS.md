@@ -2,12 +2,17 @@
 
 Thin OpenClaw extension bridging OpenClaw agents to AutoFlow's `/api/v1/*` REST API.
 
+## Parent / Superproject Check (Read First)
+
+Directory-based rule loaders stop at `.git`. Before changing `FlowSpec` examples, `/api/v1/*` request/response contracts, or coordinating releases, check the umbrella repository via `git rev-parse --show-superproject-working-tree` and read the parent `AutoFlow/AGENTS.md` (and its `docs/README.md`).
+
 ## Layout
 
 - `src/index.ts` — Plugin entry registering `autoflow_run`, `autoflow_list`, and `autoflow_plugins`.
 - `openclaw.plugin.json` & `package.json` — Plugin manifests (keep `version` in sync).
 - `skills/autoflow/SKILL.md` — Agent-facing usage contract (examples must satisfy AutoFlow v1 `FlowSpec` with `extra="forbid"`).
 - `tests/plugin.test.mjs` — Zero-dependency contract & HTTP tests (`node:test`).
+- `README.md` — Standalone installation, configuration, tool surface, and test reference.
 
 ## Invariants
 

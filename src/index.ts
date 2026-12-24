@@ -4,6 +4,8 @@
  */
 
 export const DEFAULT_BASE_URL = "http://localhost:3001";
+export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
+export const DEFAULT_RUN_TIMEOUT_MS = 120_000;
 
 export interface PluginLogger {
   info?: (msg: string) => void;
@@ -44,13 +46,15 @@ export async function apiRequest(
   baseUrl: string,
   method: string,
   path: string,
-  body?: object
+  body?: object,
+  timeoutMs: number = DEFAULT_REQUEST_TIMEOUT_MS
 ): Promise<unknown> {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const url = `${normalizeBaseUrl(baseUrl)}${normalizedPath}`;
   const options: RequestInit = {
     method,
     headers: { "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(timeoutMs),
   };
   if (body !== undefined) {
     options.body = JSON.stringify(body);
@@ -127,7 +131,8 @@ export default function registerAutoFlowPlugin(api: OpenClawPluginApi): void {
         baseUrl,
         "POST",
         "/api/v1/runs/execute",
-        payload
+        payload,
+        DEFAULT_RUN_TIMEOUT_MS
       );
 
       return {
