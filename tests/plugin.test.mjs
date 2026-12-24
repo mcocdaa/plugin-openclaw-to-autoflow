@@ -7,6 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import registerPlugin, {
+  apiRequest,
   DEFAULT_BASE_URL,
   getBaseUrl,
   normalizeBaseUrl,
@@ -154,6 +155,26 @@ test("HTTP contract against mock AutoFlow API", async (t) => {
   const parsedPlugins = JSON.parse(pluginsRes.content[0].text);
   assert.deepEqual(parsedPlugins.actions, ["core.log"]);
   assert.deepEqual(parsedPlugins.checks, ["core.always_true"]);
+});
+
+test("apiRequest aborts stalled requests on timeout", async (t) => {
+  const pendingSockets = new Set();
+  const server = http.createServer((_req, res) => {
+    pendingSockets.add(res);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => {
+    for (const res of pendingSockets) {
+      res.destroy();
+    }
+    server.close();
+  });
+
+  const { port } = server.address();
+  await assert.rejects(
+    () => apiRequest(`http://127.0.0.1:${port}`, "GET", "/api/v1/runs", undefined, 40),
+    (err) => err?.name === "TimeoutError" || err?.name === "AbortError"
+  );
 });
 
 test("SKILL.md autoflow_run example matches AutoFlow v1 FlowSpec structure", () => {
